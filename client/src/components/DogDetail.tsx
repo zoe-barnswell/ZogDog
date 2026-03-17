@@ -1,29 +1,24 @@
 import { formatCurrency, formatDistance, formatList, formatTitleCase } from "../lib/format";
+import { getCompatibilityLabels } from "../lib/dogMetadata";
 import { Dog } from "../lib/types";
 
 interface DogDetailProps {
   dog: Dog | null;
+  isFavorite: boolean;
+  isCompared: boolean;
+  isCompareDisabled: boolean;
+  onToggleFavorite: (dogId: string) => void;
+  onToggleCompare: (dog: Dog) => void;
 }
 
-function buildCompatibility(dog: Dog): string[] {
-  const labels: string[] = [];
-
-  if (dog.goodWithKids) {
-    labels.push("Good with kids");
-  }
-
-  if (dog.goodWithDogs) {
-    labels.push("Good with dogs");
-  }
-
-  if (dog.goodWithCats) {
-    labels.push("Good with cats");
-  }
-
-  return labels;
-}
-
-export function DogDetail({ dog }: DogDetailProps) {
+export function DogDetail({
+  dog,
+  isFavorite,
+  isCompared,
+  isCompareDisabled,
+  onToggleFavorite,
+  onToggleCompare
+}: DogDetailProps) {
   if (!dog) {
     return (
       <aside className="panel card detail-panel empty-state">
@@ -33,7 +28,12 @@ export function DogDetail({ dog }: DogDetailProps) {
     );
   }
 
-  const compatibility = buildCompatibility(dog);
+  const compatibility = getCompatibilityLabels(dog);
+  const compareButtonLabel = isCompared
+    ? "Remove from compare"
+    : isCompareDisabled
+      ? "Compare tray full"
+      : "Add to compare";
 
   return (
     <aside className="panel card detail-panel">
@@ -47,6 +47,32 @@ export function DogDetail({ dog }: DogDetailProps) {
         </div>
         <div className="info-badge large">{formatTitleCase(dog.size)}</div>
       </div>
+
+      <div className="detail-action-row">
+        <button
+          type="button"
+          className={`ghost-button detail-action-button ${isFavorite ? "is-active" : ""}`}
+          aria-label={`${isFavorite ? "Remove" : "Add"} ${dog.name} ${isFavorite ? "from" : "to"} favorites`}
+          aria-pressed={isFavorite}
+          onClick={() => onToggleFavorite(dog.id)}
+        >
+          {isFavorite ? "Favorited" : "Favorite"}
+        </button>
+        <button
+          type="button"
+          className={`secondary-button detail-action-button ${isCompared ? "is-active" : ""}`}
+          aria-label={`${compareButtonLabel} for ${dog.name}`}
+          aria-pressed={isCompared}
+          disabled={isCompareDisabled}
+          onClick={() => onToggleCompare(dog)}
+        >
+          {compareButtonLabel}
+        </button>
+      </div>
+
+      {isCompareDisabled ? (
+        <p className="helper-text compare-limit-note">Compare tray full. Remove a dog to add another.</p>
+      ) : null}
 
       <div className="dog-detail-photo-frame">
         <img

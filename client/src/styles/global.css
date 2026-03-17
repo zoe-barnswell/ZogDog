@@ -318,6 +318,14 @@ p {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.primary-button:disabled,
+.secondary-button:disabled,
+.ghost-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+  transform: none;
+}
+
 .helper-text {
   margin: 0;
   color: #b9c2eb;
@@ -366,6 +374,90 @@ p {
 
 .search-panel {
   margin-bottom: 24px;
+}
+
+.compare-tray {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.compare-tray-header,
+.compare-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compare-tray-header {
+  align-items: center;
+}
+
+.compare-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compare-slot {
+  min-width: 84px;
+  justify-content: center;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.compare-card {
+  display: grid;
+  gap: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.compare-card-top {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-action-row,
+.dog-card-actions,
+.compare-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.compare-photo-frame {
+  aspect-ratio: 4 / 3;
+}
+
+.compare-card-header {
+  flex-wrap: wrap;
+}
+
+.compare-field-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.compare-field {
+  display: grid;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.compare-field p {
+  margin-bottom: 0;
 }
 
 .search-panel-header {
@@ -539,7 +631,6 @@ p {
   width: 100%;
   display: grid;
   gap: 12px;
-  text-align: left;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 16px;
@@ -550,6 +641,24 @@ p {
 .dog-card.active {
   border-color: rgba(124, 92, 255, 0.66);
   background: rgba(124, 92, 255, 0.14);
+}
+
+.dog-card-select {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.dog-card-select:focus-visible,
+.detail-action-button:focus-visible,
+.card-action-button:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 3px;
 }
 
 .dog-photo-frame,
@@ -621,6 +730,16 @@ p {
   gap: 16px;
 }
 
+.detail-action-button.is-active,
+.card-action-button.is-active {
+  border-color: rgba(124, 92, 255, 0.48);
+  background: rgba(124, 92, 255, 0.18);
+}
+
+.compare-limit-note {
+  color: #e9d9a6;
+}
+
 .detail-bio {
   margin-bottom: 0;
 }
@@ -684,6 +803,12 @@ p {
 @media (max-width: 640px) {
   .panel {
     padding: 18px;
+  }
+
+  .compare-tray-header,
+  .dog-card-footer {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .map-canvas {

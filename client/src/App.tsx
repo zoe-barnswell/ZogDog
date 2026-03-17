@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { CompareTray } from "./components/CompareTray";
 import { DogCard } from "./components/DogCard";
 import { DogDetail } from "./components/DogDetail";
 import { DogMap } from "./components/DogMap";
@@ -7,8 +8,15 @@ import { SearchPanel } from "./components/SearchPanel";
 import { fetchDogs, fetchFilters } from "./lib/api";
 import { defaultOnboardingForm, defaultSearchControls, searchLocations } from "./lib/constants";
 import { getMapThemeDefinition } from "./lib/mapThemes";
-import { loadStoredOnboarding, saveStoredOnboarding } from "./lib/storage";
+import {
+  loadStoredFavoriteDogIds,
+  loadStoredOnboarding,
+  saveStoredFavoriteDogIds,
+  saveStoredOnboarding
+} from "./lib/storage";
 import { Dog, FiltersResponse, OnboardingFormData, SearchControls } from "./lib/types";
+
+const MAX_COMPARED_DOGS = 3;
 
 function buildSearchControlsFromOnboarding(
   onboarding: OnboardingFormData | null | undefined
@@ -35,6 +43,8 @@ function App() {
   );
   const [debouncedControls, setDebouncedControls] = useState(searchControls);
   const [dogs, setDogs] = useState<Dog[]>([]);
+  const [favoriteDogIds, setFavoriteDogIds] = useState<string[]>(() => loadStoredFavoriteDogIds());
+  const [comparedDogs, setComparedDogs] = useState<Dog[]>([]);
   const [selectedDogId, setSelectedDogId] = useState<string | null>(null);
   const [totalMatches, setTotalMatches] = useState(0);
   const [loadingResults, setLoadingResults] = useState(false);
@@ -74,6 +84,10 @@ function App() {
       window.clearTimeout(timeoutId);
     };
   }, [searchControls]);
+
+  useEffect(() => {
+    saveStoredFavoriteDogIds(favoriteDogIds);
+  }, [favoriteDogIds]);
 
   useEffect(() => {
     if (showOnboarding || !onboarding) {
@@ -124,10 +138,39 @@ function App() {
     };
   }, [debouncedControls, onboarding, showOnboarding]);
 
+  useEffect(() => {
+    if (dogs.length === 0) {
+      return;
+    }
+
+    setComparedDogs((currentComparedDogs) => {
+      let hasChanges = false;
+
+      const nextComparedDogs = currentComparedDogs.map((comparedDog) => {
+        const refreshedDog = dogs.find((dog) => dog.id === comparedDog.id);
+
+        if (!refreshedDog || refreshedDog === comparedDog) {
+          return comparedDog;
+        }
+
+        hasChanges = true;
+        return refreshedDog;
+      });
+
+      return hasChanges ? nextComparedDogs : currentComparedDogs;
+    });
+  }, [dogs]);
+
   const selectedDog = useMemo(
     () => dogs.find((dog) => dog.id === selectedDogId) ?? null,
     [dogs, selectedDogId]
   );
+  const favoriteDogIdSet = useMemo(() => new Set(favoriteDogIds), [favoriteDogIds]);
+  const comparedDogIdSet = useMemo(
+    () => new Set(comparedDogs.map((dog) => dog.id)),
+    [comparedDogs]
+  );
+  const compareLimitReached = comparedDogs.length >= MAX_COMPARED_DOGS;
   const selectedMapTheme = useMemo(() => getMapThemeDefinition(), []);
 
   function handleOnboardingSubmit(value: OnboardingFormData): void {
@@ -140,6 +183,34 @@ function App() {
 
   function handleResetFilters(): void {
     setSearchControls(buildSearchControlsFromOnboarding(onboarding));
+  }
+
+  function handleToggleFavorite(dogId: string): void {
+    setFavoriteDogIds((currentFavoriteDogIds) =>
+      currentFavoriteDogIds.includes(dogId)
+        ? currentFavoriteDogIds.filter((currentDogId) => currentDogId !== dogId)
+        : [...currentFavoriteDogIds, dogId]
+    );
+  }
+
+  function handleToggleCompare(dog: Dog): void {
+    setComparedDogs((currentComparedDogs) => {
+      const dogIsCompared = currentComparedDogs.some((currentDog) => currentDog.id === dog.id);
+
+      if (dogIsCompared) {
+        return currentComparedDogs.filter((currentDog) => currentDog.id !== dog.id);
+      }
+
+      if (currentComparedDogs.length >= MAX_COMPARED_DOGS) {
+        return currentComparedDogs;
+      }
+
+      return [...currentComparedDogs, dog];
+    });
+  }
+
+  function handleClearComparedDogs(): void {
+    setComparedDogs([]);
   }
 
   const onboardingInitialValue = onboarding ?? defaultOnboardingForm;
@@ -192,6 +263,14 @@ function App() {
         />
       ) : null}
 
+      <CompareTray
+        comparedDogs={comparedDogs}
+        favoriteDogIds={favoriteDogIdSet}
+        onToggleFavorite={handleToggleFavorite}
+        onRemoveDog={handleToggleCompare}
+        onClear={handleClearComparedDogs}
+      />
+
       <section className="results-layout">
         <DogMap
           dogs={dogs}
@@ -225,14 +304,28 @@ function App() {
                   key={dog.id}
                   dog={dog}
                   isActive={dog.id === selectedDogId}
+                  isFavorite={favoriteDogIdSet.has(dog.id)}
+                  isCompared={comparedDogIdSet.has(dog.id)}
+                  isCompareDisabled={compareLimitReached && !comparedDogIdSet.has(dog.id)}
                   onSelect={setSelectedDogId}
+                  onToggleFavorite={handleToggleFavorite}
+                  onToggleCompare={handleToggleCompare}
                 />
               ))}
             </div>
           )}
         </div>
 
-        <DogDetail dog={selectedDog} />
+        <DogDetail
+          dog={selectedDog}
+          isFavorite={selectedDog ? favoriteDogIdSet.has(selectedDog.id) : false}
+          isCompared={selectedDog ? comparedDogIdSet.has(selectedDog.id) : false}
+          isCompareDisabled={
+            selectedDog ? compareLimitReached && !comparedDogIdSet.has(selectedDog.id) : false
+          }
+          onToggleFavorite={handleToggleFavorite}
+          onToggleCompare={handleToggleCompare}
+        />
       </section>
     </main>
   );

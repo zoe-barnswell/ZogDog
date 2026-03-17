@@ -1,0 +1,191 @@
+---
+description: Rules for implementing Figma designs in the ZogDog React/Vite client. Covers component locations, CSS token usage, asset handling, map theming, and the required Figma MCP workflow.
+globs:
+  - client/src/**/*.{ts,tsx,css}
+  - client/index.html
+  - docs/**/*.md
+alwaysApply: false
+---
+
+# ZogDog Figma Design Rules
+
+## Stack And Scope
+
+- The Figma-targeted UI lives in `client/`.
+- The client stack is React 19 + TypeScript + Vite with plain CSS.
+- Reusable UI components live in `client/src/components/`.
+- App-level entry files live at the top of `client/src/`, especially `App.tsx`, `DesignSystemPage.tsx`, and `main.tsx`.
+- Shared types, constants, API helpers, storage, formatting, and map theme helpers live in `client/src/lib/`.
+- IMPORTANT: Keep Figma-driven changes focused on the client unless the design explicitly requires API or data-model changes.
+
+## Design Tokens
+
+- Core UI tokens are defined as CSS custom properties in `client/src/styles/global.css` under `:root`.
+- Shared tokens currently include `--surface`, `--surface-strong`, `--surface-border`, `--text-muted`, `--accent`, `--accent-soft`, `--accent-warm`, `--success`, `--danger`, `--shadow`, `--radius-xl`, `--radius-lg`, and `--radius-md`.
+- IMPORTANT: Never hardcode new shared UI colors, radii, or shadows directly in JSX when an existing token fits. Prefer `var(--token-name)`.
+- If a Figma design introduces a truly new shared value, add a new CSS custom property to `:root` in `client/src/styles/global.css` first, then consume it from classes.
+- There is no token transformation pipeline. Tokens are authored directly in CSS and used directly in component classes.
+- Map-specific colors are the exception: marker colors live in `client/src/lib/mapThemes.ts`.
+- IMPORTANT: If the design changes map marker or popup colors, update `client/src/lib/mapThemes.ts` and the matching map CSS instead of scattering map colors across components.
+
+## Component Library
+
+- Reusable product components are flat files in `client/src/components/`.
+- Use PascalCase file names that match the component name, for example `DogCard.tsx` or `SearchPanel.tsx`.
+- Reusable components use named exports, for example `export function DogCard(...)`.
+- Top-level app shells and pages can keep default exports when that matches existing structure, such as `App.tsx` and `DesignSystemPage.tsx`.
+- There are no barrel files and no path aliases. Use relative imports.
+- IMPORTANT: Before creating a new component, check whether the design can be expressed by extending one of the current patterns: `OnboardingFlow`, `SearchPanel`, `DogCard`, `DogDetail`, or `DogMap`.
+- `client/src/DesignSystemPage.tsx` is the current living component and token showcase. Update it when a Figma change introduces a reusable pattern or token worth documenting.
+- There is no Storybook in this repo. Do not add Storybook just to implement a Figma frame.
+
+## Styling Approach
+
+- Styling uses plain CSS classes, primarily in `client/src/styles/global.css`.
+- The design system page has its own stylesheet in `client/src/styles/designSystem.css`.
+- IMPORTANT: Translate Figma MCP Tailwind output into semantic class names and CSS rules. Do not paste Tailwind utilities into this project.
+- Reuse the existing class vocabulary where possible: `panel`, `card`, `field`, `field-wide`, `chip`, `chip-row`, `option-grid`, `option-card`, `toggle-grid`, `toggle-card`, `status-banner`, `empty-state`, and related surface classes.
+- Prefer extending existing classes or adding sibling classes in `global.css` over introducing inline styles in TSX.
+- Keep the current dark glass visual language: translucent surfaces, soft radii, subtle borders, strong shadow, backdrop blur, and warm highlight accents.
+- Responsive layouts are implemented with CSS Grid and Flexbox plus media queries at `1180px`, `980px`, and `640px`. Match these breakpoints unless a new breakpoint is clearly necessary.
+- IMPORTANT: When adapting a Figma frame, preserve the existing single-column collapse behavior for onboarding, search controls, option grids, toggle grids, and results layouts.
+
+## Assets And Icons
+
+- The current app does not keep local image or icon assets in the repo. Dog photos are external URLs and map markers are CSS-rendered buttons.
+- IMPORTANT: Do not install icon libraries for Figma work in this repo.
+- If the Figma MCP server provides a localhost image or SVG source, use that source directly.
+- If a Figma change requires committed static assets, store them under `client/public/figma/` and reference them with root-relative paths such as `/figma/icons/...` or `/figma/images/...`.
+- Use inline SVG or CSS for simple icons before introducing a separate asset file.
+- Preserve current performance patterns for media: use `loading="lazy"` where appropriate and keep `alt` text descriptive.
+- There is no custom asset optimization or CDN configuration in Vite. Keep implementation simple and Vite-native.
+- IMPORTANT: Keep the Figma HTML capture script in `client/index.html` unless the task explicitly asks to remove it.
+
+## Framework And Architecture
+
+- Frontend framework: React with TypeScript.
+- Build tool: Vite via `client/vite.config.ts`.
+- There is no router library. Route-like behavior is limited to the design system switch in `client/src/main.tsx`.
+- State is local React state and effects in `client/src/App.tsx`. There is no Redux, Zustand, or design-system context layer.
+- IMPORTANT: Do not introduce React Router, a UI framework, CSS-in-JS, or a state management library just to match a Figma design.
+- Shared domain types live in `client/src/lib/types.ts`.
+- IMPORTANT: Preserve the shapes of `Dog`, `FiltersResponse`, `OnboardingFormData`, and `SearchControls` unless the Figma task explicitly includes data-model or API changes.
+- API access stays in `client/src/lib/api.ts`.
+- Local onboarding persistence stays in `client/src/lib/storage.ts`.
+
+## Project Structure
+
+- `client/src/components/`: reusable UI pieces
+- `client/src/lib/`: types, constants, API helpers, storage, formatting, and map theme helpers
+- `client/src/styles/`: global and design-system CSS
+- `client/src/App.tsx`: application composition and client-side state
+- `client/src/DesignSystemPage.tsx`: living design reference and capture page
+- `client/src/main.tsx`: app entry and design-system route switch
+- `client/index.html`: Vite entry plus Figma HTML capture script
+- `docs/figma-cursor-workflow.md`: project-specific workflow and recommended Figma frames
+- Prefer focused edits inside the existing structure. Only create new directories when a new category genuinely emerges.
+
+## Figma MCP Workflow
+
+These rules define how to translate Figma inputs into code for this project and must be followed for every Figma-driven change.
+
+### Required Flow
+
+1. Run `get_design_context` for the exact node or nodes being implemented.
+2. If the response is too large, run `get_metadata` to narrow to the correct node IDs, then re-fetch smaller node scopes with `get_design_context`.
+3. Run `get_screenshot` for the same node or variant and use it as the final visual reference.
+4. Translate the Figma MCP output into this repo's actual stack: React + TypeScript + plain CSS.
+5. Reuse existing components, types, and CSS patterns before creating new abstractions.
+6. Validate spacing, hierarchy, interaction states, and responsive behavior against the screenshot before finishing.
+
+### Implementation Rules
+
+- IMPORTANT: Treat Figma MCP output as a reference, not as drop-in final code.
+- Replace Tailwind utilities with repo CSS classes and CSS rules in `client/src/styles/global.css` or `client/src/styles/designSystem.css`.
+- Use relative imports only.
+- Preserve accessibility that already exists in the app, especially descriptive `alt` text, button semantics, labels, and `aria-label` on map markers.
+- Keep design changes client-side unless the design genuinely changes onboarding fields, search filters, or server-driven data.
+- When the design introduces a reusable visual pattern, add it to `client/src/DesignSystemPage.tsx` so the repo keeps a living design reference.
+- Use `docs/figma-cursor-workflow.md` as the guide for which screens should be turned into Figma review frames: onboarding, ranked search results, selected dog detail, and empty or no-match states.
+
+## Map-Specific Rules
+
+- `client/src/components/DogMap.tsx` uses MapLibre and imperative DOM nodes for markers and popup content.
+- Marker colors come from `client/src/lib/mapThemes.ts`. Marker and popup visuals come from `client/src/styles/global.css`.
+- IMPORTANT: For new map marker or popup states, extend the existing marker creation and theme pattern instead of introducing image-based markers or icon packages.
+- Keep popup content lightweight and accessible.
+- Preserve current fit-to-results and selected-dog behavior unless the design explicitly changes map interaction.
+
+## Existing Code Patterns
+
+Use these patterns as the baseline when translating Figma output.
+
+### Named Component Export
+
+```tsx
+import { Dog } from "../lib/types";
+
+interface DogCardProps {
+  dog: Dog;
+  isActive: boolean;
+  onSelect: (dogId: string) => void;
+}
+
+export function DogCard({ dog, isActive, onSelect }: DogCardProps) {
+  return <button type="button" className={`dog-card ${isActive ? "active" : ""}`} />;
+}
+```
+
+### Tokens And Shared Surfaces
+
+```css
+:root {
+  --surface: rgba(16, 20, 36, 0.82);
+  --surface-border: rgba(255, 255, 255, 0.09);
+  --accent: #7c5cff;
+  --radius-xl: 28px;
+  --shadow: 0 22px 60px rgba(4, 8, 18, 0.42);
+}
+
+.panel,
+.card {
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+```
+
+### Entry And Design-System Switch
+
+```tsx
+import "./styles/global.css";
+import App from "./App";
+import DesignSystemPage from "./DesignSystemPage";
+
+const currentUrl = new URL(window.location.href);
+const showDesignSystem =
+  currentUrl.pathname === "/design-system" || currentUrl.searchParams.get("view") === "design-system";
+const RootComponent = showDesignSystem ? DesignSystemPage : App;
+```
+
+### Map Theme Tokens
+
+```ts
+const mutedTheme = {
+  markerColors: {
+    searchOrigin: "#2d7dd2",
+    dog: "#6c4df6",
+    dogSelected: "#f59e0b"
+  }
+};
+```
+
+## Practical Defaults For New Figma Work
+
+- For a new reusable product UI piece, create a new PascalCase component in `client/src/components/` and style it in `client/src/styles/global.css`.
+- For a new showcase-only example or capture surface, keep it inside `client/src/DesignSystemPage.tsx` and style it in `client/src/styles/designSystem.css`.
+- For a new shared token, add it to `:root` in `client/src/styles/global.css`.
+- For a new map accent, add it to `client/src/lib/mapThemes.ts`.
+- For a new Figma-exported asset that must be committed, store it in `client/public/figma/`.
+

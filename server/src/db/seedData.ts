@@ -919,8 +919,11 @@ function buildAdoptionFee(template: BreedTemplate, seedNumber: number): number {
   return template.adoptionFeeBase + sizeAdjustment + (seedNumber % 6) * 20;
 }
 
+export const placedogImageCount = 249;
+
 function buildPhotoUrl(seedNumber: number): string {
-  return `https://placedog.net/960/720?id=${seedNumber + 1}`;
+  const imageId = (seedNumber % placedogImageCount) + 1;
+  return `https://placedog.net/960/720?id=${imageId}`;
 }
 
 function buildZipCode(baseZip: string, offset: number): string {

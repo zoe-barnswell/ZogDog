@@ -3,7 +3,7 @@ import { DogCard } from "./components/DogCard";
 import { DogDetail } from "./components/DogDetail";
 import { OnboardingFlow } from "./components/OnboardingFlow";
 import { SearchPanel } from "./components/SearchPanel";
-import { defaultSearchControls, searchLocations } from "./lib/constants";
+import { defaultSearchControls, MAX_COMPARED_DOGS, searchLocations } from "./lib/constants";
 import { getMapThemeDefinition } from "./lib/mapThemes";
 import { Dog, FiltersResponse, OnboardingFormData, SearchControls } from "./lib/types";
 import "./styles/designSystem.css";
@@ -266,7 +266,7 @@ export default function DesignSystemPage() {
         return currentComparedDogIds.filter((currentDogId) => currentDogId !== dog.id);
       }
 
-      if (currentComparedDogIds.length >= 3) {
+      if (currentComparedDogIds.length >= MAX_COMPARED_DOGS) {
         return currentComparedDogIds;
       }
 
@@ -638,7 +638,7 @@ export default function DesignSystemPage() {
                     isActive={dog.id === selectedDogId}
                     isFavorite={favoriteDogIds.includes(dog.id)}
                     isCompared={comparedDogIds.includes(dog.id)}
-                    isCompareDisabled={comparedDogIds.length >= 3 && !comparedDogIds.includes(dog.id)}
+                    isCompareDisabled={comparedDogIds.length >= MAX_COMPARED_DOGS && !comparedDogIds.includes(dog.id)}
                     onSelect={setSelectedDogId}
                     onToggleFavorite={handleToggleFavorite}
                     onToggleCompare={handleToggleCompare}
@@ -650,7 +650,7 @@ export default function DesignSystemPage() {
                 dog={selectedDog}
                 isFavorite={favoriteDogIds.includes(selectedDog.id)}
                 isCompared={comparedDogIds.includes(selectedDog.id)}
-                isCompareDisabled={comparedDogIds.length >= 3 && !comparedDogIds.includes(selectedDog.id)}
+                isCompareDisabled={comparedDogIds.length >= MAX_COMPARED_DOGS && !comparedDogIds.includes(selectedDog.id)}
                 onToggleFavorite={handleToggleFavorite}
                 onToggleCompare={handleToggleCompare}
               />

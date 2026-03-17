@@ -6,7 +6,7 @@ import { DogMap } from "./components/DogMap";
 import { OnboardingFlow } from "./components/OnboardingFlow";
 import { SearchPanel } from "./components/SearchPanel";
 import { fetchDogs, fetchFilters } from "./lib/api";
-import { defaultOnboardingForm, defaultSearchControls, searchLocations } from "./lib/constants";
+import { defaultOnboardingForm, defaultSearchControls, MAX_COMPARED_DOGS, searchLocations } from "./lib/constants";
 import { getMapThemeDefinition } from "./lib/mapThemes";
 import {
   loadStoredFavoriteDogIds,
@@ -15,8 +15,6 @@ import {
   saveStoredOnboarding
 } from "./lib/storage";
 import { Dog, FiltersResponse, OnboardingFormData, SearchControls } from "./lib/types";
-
-const MAX_COMPARED_DOGS = 3;
 
 function buildSearchControlsFromOnboarding(
   onboarding: OnboardingFormData | null | undefined

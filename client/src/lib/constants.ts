@@ -1,5 +1,7 @@
 import { LocationOption, OnboardingFormData, SearchControls } from "./types";
 
+export const MAX_COMPARED_DOGS = 3;
+
 export const searchLocations: LocationOption[] = [
   { id: "seattle", label: "Seattle, WA", lat: 47.6062, lng: -122.3321 },
   { id: "san-francisco", label: "San Francisco, CA", lat: 37.7749, lng: -122.4194 },

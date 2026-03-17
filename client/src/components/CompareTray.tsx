@@ -1,8 +1,7 @@
+import { MAX_COMPARED_DOGS } from "../lib/constants";
 import { formatCurrency, formatDistance, formatList, formatTitleCase } from "../lib/format";
 import { getCompatibilityLabels } from "../lib/dogMetadata";
 import { Dog } from "../lib/types";
-
-const MAX_COMPARED_DOGS = 3;
 
 interface CompareTrayProps {
   comparedDogs: Dog[];

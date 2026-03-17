@@ -108,7 +108,7 @@ export function OnboardingFlow({
   return (
     <section className="onboarding-shell">
       <div className="hero-copy">
-        <span className="eyebrow">Find a dog</span>
+        <span className="eyebrow">ZogDog</span>
         <h1>Find adoptable dogs near you based on the traits you want most.</h1>
         <p className="hero-text">
           Tell us what kind of dog would fit your home, lifestyle, and neighborhood. We will use

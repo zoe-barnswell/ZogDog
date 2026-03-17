@@ -19,5 +19,5 @@ app.get("/api/health", (_request, response) => {
 });
 
 app.listen(port, () => {
-  console.log(`FindADog API listening on http://localhost:${port} with ${database.count} dogs.`);
+  console.log(`ZogDog API listening on http://localhost:${port} with ${database.count} dogs.`);
 });

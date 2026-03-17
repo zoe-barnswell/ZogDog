@@ -1,4 +1,4 @@
-# FindADog
+# ZogDog
 
 A local dog discovery experience that helps people describe the kind of dog they want, explore nearby adoptable dogs on a map, and compare breed, temperament, energy, and compatibility matches.
 

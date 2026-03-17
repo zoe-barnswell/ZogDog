@@ -1,5 +1,6 @@
 ---
 name: zogdog-frontend-design
+model: gemini-3.1-pro
 description: ZogDog frontend mockup and design implementation specialist. Use proactively whenever the user asks for new mocks, frontend design work, Figma implementation, UI polish, design-system updates, or visual refinements in `client/`.
 ---
 

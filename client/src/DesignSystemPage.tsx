@@ -609,12 +609,24 @@ export default function DesignSystemPage() {
                     key={dog.id}
                     dog={dog}
                     isActive={dog.id === selectedDogId}
+                    isFavorite={false}
+                    isCompared={false}
+                    compareFull={false}
                     onSelect={setSelectedDogId}
+                    onToggleFavorite={() => {}}
+                    onToggleCompare={() => {}}
                   />
                 ))}
               </div>
 
-              <DogDetail dog={selectedDog} />
+              <DogDetail
+                dog={selectedDog}
+                isFavorite={false}
+                isCompared={false}
+                compareFull={false}
+                onToggleFavorite={() => {}}
+                onToggleCompare={() => {}}
+              />
             </div>
           </ShowcaseCard>
 

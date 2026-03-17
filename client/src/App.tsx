@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CompareTray } from "./components/CompareTray";
 import { DogCard } from "./components/DogCard";
 import { DogDetail } from "./components/DogDetail";
 import { DogMap } from "./components/DogMap";
@@ -7,8 +8,10 @@ import { SearchPanel } from "./components/SearchPanel";
 import { fetchDogs, fetchFilters } from "./lib/api";
 import { defaultOnboardingForm, defaultSearchControls, searchLocations } from "./lib/constants";
 import { getMapThemeDefinition } from "./lib/mapThemes";
-import { loadStoredOnboarding, saveStoredOnboarding } from "./lib/storage";
+import { loadStoredFavorites, loadStoredOnboarding, saveStoredFavorites, saveStoredOnboarding } from "./lib/storage";
 import { Dog, FiltersResponse, OnboardingFormData, SearchControls } from "./lib/types";
+
+const COMPARE_MAX = 3;
 
 function buildSearchControlsFromOnboarding(
   onboarding: OnboardingFormData | null | undefined
@@ -40,6 +43,40 @@ function App() {
   const [loadingResults, setLoadingResults] = useState(false);
   const [submittingOnboarding, setSubmittingOnboarding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => loadStoredFavorites());
+  const [compareDogs, setCompareDogs] = useState<Dog[]>([]);
+
+  const toggleFavorite = useCallback((dogId: string) => {
+    setFavoriteIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(dogId)) {
+        next.delete(dogId);
+      } else {
+        next.add(dogId);
+      }
+      saveStoredFavorites(next);
+      return next;
+    });
+  }, []);
+
+  const addToCompare = useCallback((dog: Dog) => {
+    setCompareDogs((prev) => {
+      if (prev.length >= COMPARE_MAX) return prev;
+      if (prev.some((d) => d.id === dog.id)) return prev;
+      return [...prev, dog];
+    });
+  }, []);
+
+  const removeFromCompare = useCallback((dogId: string) => {
+    setCompareDogs((prev) => prev.filter((d) => d.id !== dogId));
+  }, []);
+
+  const clearCompare = useCallback(() => {
+    setCompareDogs([]);
+  }, []);
+
+  const compareIds = useMemo(() => new Set(compareDogs.map((d) => d.id)), [compareDogs]);
 
   useEffect(() => {
     let isActive = true;
@@ -225,15 +262,46 @@ function App() {
                   key={dog.id}
                   dog={dog}
                   isActive={dog.id === selectedDogId}
+                  isFavorite={favoriteIds.has(dog.id)}
+                  isCompared={compareIds.has(dog.id)}
+                  compareFull={compareDogs.length >= COMPARE_MAX}
                   onSelect={setSelectedDogId}
+                  onToggleFavorite={toggleFavorite}
+                  onToggleCompare={(id) => {
+                    if (compareIds.has(id)) {
+                      removeFromCompare(id);
+                    } else {
+                      addToCompare(dog);
+                    }
+                  }}
                 />
               ))}
             </div>
           )}
         </div>
 
-        <DogDetail dog={selectedDog} />
+        <DogDetail
+          dog={selectedDog}
+          isFavorite={selectedDog ? favoriteIds.has(selectedDog.id) : false}
+          isCompared={selectedDog ? compareIds.has(selectedDog.id) : false}
+          compareFull={compareDogs.length >= COMPARE_MAX}
+          onToggleFavorite={toggleFavorite}
+          onToggleCompare={(id) => {
+            if (!selectedDog) return;
+            if (compareIds.has(id)) {
+              removeFromCompare(id);
+            } else {
+              addToCompare(selectedDog);
+            }
+          }}
+        />
       </section>
+
+      <CompareTray
+        dogs={compareDogs}
+        onRemove={removeFromCompare}
+        onClear={clearCompare}
+      />
     </main>
   );
 }

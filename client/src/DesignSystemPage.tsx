@@ -244,8 +244,35 @@ function RadiusToken({ name, value }: { name: string; value: string }) {
 export default function DesignSystemPage() {
   const [searchControls, setSearchControls] = useState<SearchControls>(designSystemBaseControls);
   const [selectedDogId, setSelectedDogId] = useState<string>(designSystemDogs[0].id);
+  const [favoriteDogIds, setFavoriteDogIds] = useState<string[]>([designSystemDogs[0].id]);
+  const [comparedDogIds, setComparedDogIds] = useState<string[]>([
+    designSystemDogs[0].id,
+    designSystemDogs[1].id
+  ]);
   const selectedDog = designSystemDogs.find((dog) => dog.id === selectedDogId) ?? designSystemDogs[0];
   const mapTheme = getMapThemeDefinition();
+
+  function handleToggleFavorite(dogId: string): void {
+    setFavoriteDogIds((currentFavoriteDogIds) =>
+      currentFavoriteDogIds.includes(dogId)
+        ? currentFavoriteDogIds.filter((currentDogId) => currentDogId !== dogId)
+        : [...currentFavoriteDogIds, dogId]
+    );
+  }
+
+  function handleToggleCompare(dog: Dog): void {
+    setComparedDogIds((currentComparedDogIds) => {
+      if (currentComparedDogIds.includes(dog.id)) {
+        return currentComparedDogIds.filter((currentDogId) => currentDogId !== dog.id);
+      }
+
+      if (currentComparedDogIds.length >= 3) {
+        return currentComparedDogIds;
+      }
+
+      return [...currentComparedDogIds, dog.id];
+    });
+  }
 
   return (
     <main className="design-system-shell">
@@ -609,12 +636,24 @@ export default function DesignSystemPage() {
                     key={dog.id}
                     dog={dog}
                     isActive={dog.id === selectedDogId}
+                    isFavorite={favoriteDogIds.includes(dog.id)}
+                    isCompared={comparedDogIds.includes(dog.id)}
+                    isCompareDisabled={comparedDogIds.length >= 3 && !comparedDogIds.includes(dog.id)}
                     onSelect={setSelectedDogId}
+                    onToggleFavorite={handleToggleFavorite}
+                    onToggleCompare={handleToggleCompare}
                   />
                 ))}
               </div>
 
-              <DogDetail dog={selectedDog} />
+              <DogDetail
+                dog={selectedDog}
+                isFavorite={favoriteDogIds.includes(selectedDog.id)}
+                isCompared={comparedDogIds.includes(selectedDog.id)}
+                isCompareDisabled={comparedDogIds.length >= 3 && !comparedDogIds.includes(selectedDog.id)}
+                onToggleFavorite={handleToggleFavorite}
+                onToggleCompare={handleToggleCompare}
+              />
             </div>
           </ShowcaseCard>
 

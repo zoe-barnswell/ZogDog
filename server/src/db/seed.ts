@@ -1,23 +1,24 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureSchema, getDatabaseFilePath, getDogCount, readDogs, replaceDogs } from "./connection.js";
-import { buildSeedDogs, placedogImageCount } from "./seedData.js";
+import { buildSeedDogs, localDogPhotoCount } from "./seedData.js";
 
-const placedogUrlPattern = /^https:\/\/placedog\.net\/960\/720\?id=(\d+)$/;
+const localPhotoPattern = /^\/dogs\/(\d+)\.jpg$/;
 
-function hasUnavailablePlacedogUrls(): boolean {
+function hasStalePhotoUrls(): boolean {
   return readDogs().some((dog) => {
     if (!dog.photoUrl) {
       return true;
     }
 
-    const match = dog.photoUrl.match(placedogUrlPattern);
-    if (!match) {
-      return false;
+    const localMatch = dog.photoUrl.match(localPhotoPattern);
+    if (localMatch) {
+      const imageId = Number.parseInt(localMatch[1], 10);
+      return imageId < 1 || imageId > localDogPhotoCount;
     }
 
-    const imageId = Number.parseInt(match[1], 10);
-    return imageId < 1 || imageId > placedogImageCount;
+    // Any non-local URL (e.g. old placedog.net references) triggers a re-seed
+    return !dog.photoUrl.startsWith("/dogs/");
   });
 }
 
@@ -27,7 +28,7 @@ export function initializeDatabase(): { count: number; dbFilePath: string; seede
   const existingCount = getDogCount();
 
   if (existingCount > 0) {
-    if (hasUnavailablePlacedogUrls()) {
+    if (hasStalePhotoUrls()) {
       const count = replaceDogs(buildSeedDogs());
       return {
         count,
